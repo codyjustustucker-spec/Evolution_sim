@@ -1,0 +1,322 @@
+1. Top-level project structure
+
+For portfolio quality, you want the project to look like a small system, not a single script.
+
+Something like:
+
+evo_sim/
+
+    sim/ – everything that runs the world
+
+        ui.py – pygame / visualization layer
+
+        main.py - runs program
+
+    sim_engine/ world.py – holds the environment and steps the simulation
+
+        world.py
+
+        agents.py – organisms, plants, animals
+
+        genetics.py – genomes, mutation, inheritance
+
+        behaviour.py – decision logic driven by weights
+
+        config.py – parameters, constants
+
+    analysis/ – everything that reads logs and studies evolution
+
+        logging.py – defines what gets recorded
+
+        stats.py – computes averages, distributions over time
+
+        plots.py – graphs and visualizations
+
+    tests/ – unit tests for key logic
+
+    README, requirements/pyproject, etc.
+
+Even if some of those files are tiny, this layout screams “I think in systems.”
+
+2. Core simulation structure (runtime)
+
+Inside the running sim, separate what exists, how it’s encoded, and how it behaves.
+
+A) World / Simulation
+
+Responsibility: global state + stepping time.
+
+Knows:
+
+list of all agents (animals, plants)
+
+environment bounds
+
+time, tick size, global limits (max plants/animals)
+
+Does:
+
+step(dt):
+
+updates agents
+
+handles births and deaths
+
+applies environment rules (e.g. plant growth, respawn if everything dies)
+
+Provides helper queries:
+
+“nearest plant to position X”
+
+“agents within radius R”
+
+Everything else should rely on the world rather than global variables.
+
+B) Agent layer (Organism / Animal / Plant)
+
+Responsibility: physical + stateful properties.
+
+Each agent has:
+
+State: position, energy, health, radius, alive/dead flag, etc.
+
+References: a genome object, maybe a behaviour object.
+
+Lifecycle hooks:
+
+update(world, dt) – called by the world each step.
+
+on_death(...) – clean-up if needed.
+
+reproduce(...) – asks genetics layer to create offspring.
+
+Important:
+The agent itself shouldn’t contain a pile of hard-coded rules; it should delegate to genome/behaviour for decisions.
+
+C) Genome layer (weights, mutation)
+
+Responsibility: heritable configuration, not behaviour itself.
+
+Conceptually, a Genome holds:
+
+A fixed set of genes (weights), like:
+
+speed_weight
+
+size_weight
+
+metabolism_weight
+
+repro_threshold_weight
+
+aggression_weight
+
+Pure data. No game logic, no pygame stuff.
+
+It also knows how to:
+
+Initialize random genomes.
+
+Mutate an existing genome.
+
+optionally combine two genomes (if you want sexual reproduction).
+
+Key:
+The genome is not the behaviour; it’s the parameters that behaviour uses.
+
+D) Phenotype / Trait mapping layer
+
+Responsibility: map weights → concrete traits.
+
+You want a clear step:
+
+genome (0–1 weights) → “phenotype traits” (speed, size, metabolism, etc.)
+
+This can be:
+
+A method or module like trait_mapper that:
+
+Takes Genome
+
+Outputs a set of derived traits:
+
+actual speed value
+
+actual collision radius
+
+energy cost per tick
+
+reproduction threshold value
+
+aggression probability
+
+Those traits are then attached to the agent as normal scalar values.
+
+This separation is important because:
+
+Genome stays normalized, compact, and abstract.
+
+Trait mapping can be tuned without breaking inheritance/mutation logic.
+
+Later you can experiment with nonlinear mappings (e.g. squaring weights, etc.) in one place.
+
+E) Behaviour / Decision layer
+
+Responsibility: “Given my traits + local environment, what do I do?”
+
+Instead of hard-coded “if energy > 6000 then reproduce”, you want something like:
+
+Behaviour module/class uses:
+
+agent’s traits (speed, threshold, aggression, etc.)
+
+current state (energy, health, cooldowns)
+
+world queries (nearest food, nearby rivals)
+
+And decides:
+
+move direction / speed
+
+whether to attempt reproduction
+
+whether to attack / flee / ignore
+
+etc.
+
+Structurally, you could think:
+
+Behaviour object per agent, or
+
+Animal has methods like decide_reproduction, decide_target, but those only use genome-derived traits, not magic constants.
+
+Critical point:
+Evolution operates on parameters (weights), not on hard coded branch logic.
+So your behaviour functions must be parameterized, not littered with magic numbers.
+
+F) Reproduction pipeline
+
+Responsibility: create a new agent with inherited + mutated weights.
+
+Needs a clear flow:
+
+Parents/parent decide to reproduce (behaviour layer).
+
+World calls into genetics:
+
+“Give me a child genome from parent(s)”
+
+New genome is created via:
+
+copy parent genome
+
+optionally mix with partner genome
+
+apply mutation
+
+World spawns a new agent:
+
+new_agent = Animal(world, genome=child_genome, position=...)
+
+Agent’s trait mapping runs, behaviour is now defined by those traits.
+
+All of that logic should sit in a single, well-defined path instead of scattered calls.
+
+3. Evolution structure (selection + data)
+
+Evolution is not a class; it’s the emergent outcome of three things:
+
+Variation: mutation & recombination in the genome layer.
+
+Inheritance: baby genomes derived from parents.
+
+Selection: environment + behaviour causing some genomes to leave more descendants.
+
+Structurally, you make that visible and analyzable via:
+
+A) Logging / Metrics layer
+
+Each tick or every N ticks:
+
+Record aggregate statistics into a log:
+
+Population size, extinction, etc.
+
+Distribution of traits (avg speed, avg size, etc.).
+
+Possibly distribution of gene weights directly.
+
+Save to CSV or similar for offline analysis.
+
+B) Analysis module (offline)
+
+Separate scripts or notebooks that:
+
+Load logs.
+
+Compute:
+
+trait averages over time,
+
+variance,
+
+correlation between traits and survival.
+
+Plot evolution of:
+
+e.g. mean speed_weight across generations.
+
+For portfolio: this is where you show “look, evolution actually happened” instead of just an animated mess.
+
+4. UI / visualization structure
+
+The UI should be a thin skin over the sim, not the core logic.
+
+UI module:
+
+Handles pygame window, panels, sliders.
+
+Displays agents visually.
+
+Reads slider/controls → updates the config or world parameters.
+
+Important:
+
+UI should not directly reach into internals and mess with everything.
+
+World exposes controlled methods like:
+
+set_sun_intensity(v)
+
+set_mutation_rate(v)
+
+etc.
+
+This keeps your simulation usable without the UI (e.g., for headless batch runs).
+
+5. Where weights & mutation “live” in this structure
+
+To answer your core desire explicitly:
+
+Weights live in the Genome object.
+
+Trait mapping lives in a trait_mapper or equivalent logic that converts genome → phenotype.
+
+Mutation and recombination live in the genetics module.
+
+Selection happens implicitly through:
+
+Behaviour using traits to act,
+
+Environment constraints,
+
+Reproduction flow in the World.
+
+Agents never directly “know” about mutation details.
+They just:
+
+carry a genome,
+
+have traits derived from it,
+
+and when reproduction happens, the world/genetics pipeline uses that genome to spawn children.
