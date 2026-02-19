@@ -1,6 +1,6 @@
-# Evolution Simulation (EvoSim)
+# Evolution Simulator
 
-A Python-based evolutionary simulation exploring emergent behavior, adaptation, and population dynamics in a grid-based world. EvoSim models simple organisms with heritable traits interacting with an environment, producing complex systems from minimal rules.
+My Python evolution sim, it explores emergent behavior, adaptation, and population dynamics in a grid-based world. EvoSim models simple organisms with heritable traits interacting with an environment, producing complex systems from minimal rules.
 
 ---
 
@@ -66,12 +66,11 @@ evolution_sim/
 
 1. Initialize world grid + population
 2. Each tick:
-
-   * Agents sense local environment
+   * Agents notice local environment
    * Actions consume or gain energy
-   * Reproduction occurs if thresholds met
+   * Reproduction if well fed
    * Death removes failed strategies
-3. Statistics are aggregated per generation
+3. Statistics for seeing how different numbers impact emergent properties
 4. Visualization renders current state
 
 ---
@@ -86,24 +85,19 @@ Optional configuration via `config/settings.yaml`.
 
 ---
 
-## Why This Project Exists
+## Project goals
 
-This project demonstrates:
-
-* Strong systems thinking
+* Systems thinking
 * Simulation architecture design
 * Modeling real-world evolutionary dynamics
 * Clean separation of concerns in Python
-
-It is intended as a **portfolio-grade simulation**, not a toy script.
 
 ---
 
 ## Future Work (Intentional Gaps)
 
-* Headless batch runs for data analysis
-* CSV / Parquet exports for population metrics
-* Multi-species ecosystems
+* batch runs for data analysis
+* CSV exports for population metrics
 * Environmental change over time
 * ML-driven agent policies
 
