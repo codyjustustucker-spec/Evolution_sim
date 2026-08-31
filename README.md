@@ -2,18 +2,24 @@
 
 A real-time Python simulation exploring how simple rules, resource limits, and inherited traits can create changing population behavior over time.
 
-![Evo_sim](Evo_sim.png)
+## Download for Windows
+
+[**Download EvolutionSimulator.exe**](https://github.com/codyjustustucker-spec/Evolution_sim/releases/latest/download/EvolutionSimulator.exe)
+
+No Python or setup required.
+
+![Evolution Simulation](Evo_sim.png)
 
 ## Features
 
 - Plants and animals interacting in a shared environment
 - Energy, feeding, reproduction, starvation, and death
-- Heritable variation and population change
+- Heritable traits and population change
 - Real-time population tracking
 - Adjustable Sun Intensity, Max Plants, and Max Animals
 - Live visualization with Pygame
 
-## Run It
+## Run From Source
 
 ### Windows
 
@@ -24,7 +30,7 @@ A real-time Python simulation exploring how simple rules, resource limits, and i
 
 The launcher automatically installs any missing Python packages on first run.
 
-> Python must already be installed.
+> Python must already be installed when running from source.
 
 ## Built With
 
