@@ -2,7 +2,7 @@
 
 A real-time Python simulation exploring how simple rules, resource limits, and inherited traits can create changing population behavior over time.
 
-![Evolution Simulation](evo_sim.png)
+![Evo_sim](Evo_sim.png)
 
 ## Features
 
