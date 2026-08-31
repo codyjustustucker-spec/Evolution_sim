@@ -78,7 +78,7 @@ evolution_sim/
 ## Running the Simulation
 
 ```bash
-python main.py
+python sim/main.py
 ```
 
 Optional configuration via `config/settings.yaml`.
