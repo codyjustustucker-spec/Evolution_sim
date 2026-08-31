@@ -75,15 +75,16 @@ evolution_sim/
 
 ---
 
-## Running the Simulation
+## Run the Simulation
 
-```bash
-python sim/main.py
-```
+### Windows
 
-Optional configuration via `config/settings.yaml`.
+1. Click **Code → Download ZIP**.
+2. Extract the ZIP.
+3. Open the extracted folder.
+4. Double-click **`run.bat`**.
 
----
+The first launch will automatically install any required Python packages, then start the simulation.
 
 ## Project goals
 
